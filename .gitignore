@@ -1,0 +1,14 @@
+# local deployment config (contains secrets)
+.env
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# frontend build artifacts
+frontend/node_modules/
+frontend/dist/
+
+# macOS
+.DS_Store
