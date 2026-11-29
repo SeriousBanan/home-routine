@@ -75,7 +75,8 @@ def login(body: LoginIn, response: Response, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == email))
     if user is None or not verify_password(user.password_hash, body.password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
-    household = db.execute(
+    # scalars() unwraps the Row so attribute access works on the entity itself.
+    household = db.scalars(
         select(Household)
         .join(Membership, Membership.household_id == Household.id)
         .where(Membership.user_id == user.id)

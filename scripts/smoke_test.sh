@@ -64,7 +64,15 @@ echo "expect 304, got: $CODE"
 echo "== 11. refresh cookie flow"
 curl -sf -b "$C" -X POST "$BASE/auth/refresh" > "$J" && echo "refresh ok"
 
-echo "== 12. task history (who/when)"
+echo "== 12. login flow (Row/entity regression check)"
+curl -sf -H 'Content-Type: application/json' \
+  -d '{"email":"alice@example.com","password":"password123"}' \
+  "$BASE/auth/login" > "$J" && cat "$J" && echo
+curl -s -o /dev/null -w 'bad password expect 401, got: %{http_code}\n' -H 'Content-Type: application/json' \
+  -d '{"email":"alice@example.com","password":"wrongpass123"}' \
+  "$BASE/auth/login"
+
+echo "== 13. task history (who/when)"
 curl -sf -H "$AUTH" "$BASE/tasks/$TID" | python3 -m json.tool
 
 echo
