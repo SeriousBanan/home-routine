@@ -17,7 +17,8 @@ run_backup() {
 
     if [ -n "$BACKUP_BUCKET" ] && [ -n "$RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID" ]; then
         echo "[backup] uploading to ${BACKUP_BUCKET}/${BACKUP_PREFIX}"
-        if ! rclone copy "$file" "backup:${BACKUP_BUCKET}/${BACKUP_PREFIX}"; then
+        if ! rclone copy --s3-no-check-bucket \
+            "$file" "backup:${BACKUP_BUCKET}/${BACKUP_PREFIX}"; then
             echo "[backup] rclone upload failed (dump kept locally)" >&2
             return 1
         fi
