@@ -27,6 +27,7 @@ def send_push(session: Session, user_id: int, payload: dict) -> None:
         select(PushSubscription).where(PushSubscription.user_id == user_id)
     ).all()
     if not subscriptions:
+        log.info("Push skipped: user %s has no subscriptions", user_id)
         return
     data = json.dumps(payload)
     claims = {
@@ -35,7 +36,7 @@ def send_push(session: Session, user_id: int, payload: dict) -> None:
     }
     for subscription in subscriptions:
         try:
-            webpush(
+            response = webpush(
                 subscription_info={
                     "endpoint": subscription.endpoint,
                     "keys": {"p256dh": subscription.p256dh, "auth": subscription.auth},
@@ -45,6 +46,8 @@ def send_push(session: Session, user_id: int, payload: dict) -> None:
                 vapid_private_key=settings.vapid_private_key,
                 vapid_claims=claims,
             )
+            status = getattr(response, "status_code", None) or "sent"
+            log.info("Push delivered to user %s (HTTP %s)", user_id, status)
         except WebPushException as exc:
             status = getattr(getattr(exc, "response", None), "status_code", None)
             if status in (404, 410):

@@ -57,6 +57,12 @@ def _notify_user(session, user_id: int, prefs: NotificationPrefs, today, now: da
         names_by_household.setdefault(household_name, []).append(task.name)
         counts[household_name] = counts.get(household_name, 0) + 1
     for household_name, names in names_by_household.items():
+        log.info(
+            "Daily batch: notifying user %s about %d due task(s) in %r",
+            user_id,
+            counts[household_name],
+            household_name,
+        )
         send_push(
             session,
             user_id,

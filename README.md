@@ -104,6 +104,19 @@ cd backend && python -m pytest tests/
   daily at `BACKUP_TIME` (container timezone = `APP_TIMEZONE`); 14 kept locally.
 - Restore: `zcat home_routine_<date>.sql.gz | docker compose exec -T postgres psql -U home home_routine`.
 - Logs: `docker compose logs -f backend` etc.
+- Push not arriving? Force a test notification and read the push service's
+  response per subscription:
+
+  ```bash
+  docker compose exec backend python -m app.send_test_push
+  ```
+
+  `[OK]` but silent phone → device side (old service worker still active —
+  reopen the app; on iOS it must be added to the Home Screen; check OS-level
+  notification permission). `[FAIL] status=401/403` → VAPID key pair
+  mismatch: fix keys in `.env`, redeploy, re-subscribe on every device.
+  `[FAIL]` connection error → the server blocks outbound 443 from Docker.
+  `[FAIL] status=404/410` → stale subscription, re-subscribe in the app.
 
 ## Notes & limits (v1)
 
