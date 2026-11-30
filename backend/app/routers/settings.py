@@ -28,6 +28,11 @@ def update_notification_prefs(
 ):
     prefs = get_or_create_prefs(db, user.id)
     if body.notify_time is not None:
+        if body.notify_time != prefs.notify_time:
+            # Actively moving the reminder time resets the daily dedup flag,
+            # so the next batch run after the new time actually notifies
+            # (otherwise a mid-day change would never fire until tomorrow).
+            prefs.last_notified_date = None
         prefs.notify_time = body.notify_time
     if body.push_enabled is not None:
         prefs.push_enabled = body.push_enabled

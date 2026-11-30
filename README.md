@@ -121,6 +121,8 @@ cd backend && python -m pytest tests/
 ## Notes & limits (v1)
 
 - Reminders are one aggregated push per user per day — no nagging repeats.
+  Changing the reminder time resets the once-a-day flag, so the new time
+  takes effect (and can be tested) the same day.
 - iOS push requires the PWA to be added to the Home Screen (Apple's rule).
 - Planned next: completion stats, snooze endpoint, room zones (DB columns
   already reserved: `postponed_until`, `parent_room_id`).
