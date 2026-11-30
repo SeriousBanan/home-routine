@@ -7,6 +7,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       manifest: {
         name: 'Home Routine',
         short_name: 'Home Routine',
@@ -21,10 +24,10 @@ export default defineConfig({
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        // API calls must never be served from the SW cache / SPA fallback.
-        navigateFallbackDenylist: [/^\/api\//],
+        // SPA navigation fallback is handled by NavigationRoute in sw.ts;
+        // API calls are excluded from caching there.
       },
     }),
   ],
